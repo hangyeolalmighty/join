@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#000000">
+    <title>AI Lounge Cheongdam | The Immortal Cinema</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* [SYSTEM] Core & Variables */
+        :root {
+            --gold: #FFD700;
+            --cyber-gold: #FFA500;
+            --void: #000000;
+            --neon-blue: #00FFFF;
+            --neon-pink: #FF00FF;
+            --matrix-green: #00FF00;
+            --scroll-progress: 0; /* NEW: For cinematic scroll effect */
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            cursor: none;
+        }
+        
+        html, body {
+            overflow-x: hidden;
+            background: var(--void);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            position: relative;
+            height: 100%;
+        }
+        
+        /* [VISUAL] Custom Cursor System */
+        .cursor-outer {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transition: all 0.15s ease-out;
+            mix-blend-mode: difference;
+        }
+        
+        .cursor-inner {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10001;
+            transform: translate(-50%, -50%);
+        }
+        
+        /* [VISUAL] Background Systems */
+        .background-layers {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+        #matrix-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+        }
+        #particle-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* [VISUAL] Cinematic Letterbox */
+        .cinematic-bars {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+        }
+        .cinematic-bars::before,
+        .cinematic-bars::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            width: 100%;
+            background: var(--void);
+            /* NEW: Scroll-driven height animation */
+            height: calc(12% * (1 - var(--scroll-progress)));
+            transition: height 0.3s ease-out;
+        }
+        .cinematic-bars::before { top: 0; }
+        .cinematic-bars::after { bottom: 0; }
+        
+        /* [HERO] The Opening Scene */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            perspective: 1500px;
+        }
+        .hero-hologram {
+            position: relative;
+            transform-style: preserve-3d;
+            animation: hologram-float 6s ease-in-out infinite;
+            text-align: center;
+        }
+        @keyframes hologram-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px) rotateX(3deg); }
+        }
+        
+        .glitch-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4rem, 15vw, 10rem);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            position: relative;
+            animation: glitch-anim 2s infinite;
+            text-shadow: 0 0 20px var(--gold), 0 0 40px var(--cyber-gold);
+        }
+        .glitch-title::before, .glitch-title::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .glitch-title::before {
+            animation: glitch-1 0.8s infinite;
+            color: var(--neon-blue);
+            z-index: -1;
+        }
+        .glitch-title::after {
+            animation: glitch-2 0.8s infinite;
+            color: var(--neon-pink);
+            z-index: -2;
+        }
+        @keyframes glitch-1 {
+            0%, 100% { clip-path: inset(50% 0 30% 0); transform: translate(-0.05em, -0.025em); }
+            50% { clip-path: inset(20% 0 60% 0); transform: translate(0.05em, 0.025em); }
+        }
+        @keyframes glitch-2 {
+            0%, 100% { clip-path: inset(80% 0 10% 0); transform: translate(0.025em, 0.05em); }
+            50% { clip-path: inset(10% 0 85% 0); transform: translate(-0.025em, -0.05em); }
+        }
+        
+        /* [STRUCTURE] Section & Title */
+        .section {
+            position: relative;
+            min-height: 100vh;
+            padding: 5rem 2rem;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 3rem;
+            background: linear-gradient(45deg, var(--gold), var(--neon-blue), var(--gold));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 4s ease infinite;
+            opacity: 0; /* NEW: For entrance animation */
+            transform: translateY(30px); /* NEW */
+            transition: opacity 0.8s, transform 0.8s; /* NEW */
+        }
+        .section-title.is-visible { /* NEW */
+            opacity: 1;
+            transform: translateY(0);
+        }
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 200% center; }
+            50% { background-position: 0% center; }
+        }
+        
+        /* [SPEAKERS] Holographic Cards */
+        .speakers-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            max-width: 1200px;
+            width: 100%;
+        }
+        .speaker-hologram {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--gold);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            transform-style: preserve-3d;
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            overflow: hidden;
+            opacity: 0; /* NEW */
+            transform: scale(0.95); /* NEW */
+        }
+        .speaker-hologram.is-visible { /* NEW */
+            animation: power-on 0.8s forwards;
+            animation-delay: calc(var(--i, 0) * 0.2s);
+        }
+        @keyframes power-on { /* NEW */
+            0% { opacity: 0; transform: scale(0.95) translateY(20px); }
+            60% { opacity: 0.5; text-shadow: 0 0 10px var(--gold); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .speaker-hologram::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, var(--gold) 0%, transparent 5%);
+            animation: hologram-scan 4s linear infinite;
+            opacity: 0.1;
+        }
+        @keyframes hologram-scan {
+            0% { transform: translateY(100%); }
+            100% { transform: translateY(-100%); }
+        }
+        .speaker-hologram:hover {
+            transform: translateZ(50px) rotateY(5deg) scale(1.05);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.5), inset 0 0 50px rgba(0, 255, 255, 0.1);
+        }
+        .speaker-avatar {
+            width: 120px; height: 120px; margin: 0 auto 2rem; border-radius: 50%;
+            border: 3px solid var(--gold); display: flex; align-items: center; justify-content: center;
+            font-family: 'Orbitron', monospace; font-size: 2rem; font-weight: 900;
+            background: linear-gradient(135deg, var(--gold), var(--cyber-gold)); color: var(--void);
+            position: relative; overflow: hidden;
+        }
+        .speaker-avatar::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            animation: shine 3s infinite;
+        }
+        @keyframes shine {
+            0% { left: -100%; } 100% { left: 100%; }
+        }
+        .speaker-name { font-family: 'Orbitron', monospace; font-size: 1.8rem; font-weight: 700; color: var(--gold); text-align: center; margin-bottom: 0.5rem; }
+        .speaker-role { font-size: 1rem; color: var(--neon-blue); text-align: center; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.2em; }
+        .speaker-topic { text-align: center; line-height: 1.6; opacity: 0.8; font-size: 1.1rem; }
+
+        /* [VENUE] Interactive 3D Stage */
+        .venue-container { max-width: 1000px; width: 100%; text-align: center; }
+        .venue-3d-stage { position: relative; height: 400px; perspective: 1500px; margin: 3rem 0; cursor: none; }
+        .stage-platform {
+            position: absolute; width: 100%; height: 100%; transform-style: preserve-3d;
+            animation: stage-rotate 25s linear infinite;
+            transition: transform 0.2s ease-out; /* NEW: For smooth mouse interaction */
+        }
+        @keyframes stage-rotate {
+            from { transform: rotateY(0deg); } to { transform: rotateY(360deg); }
+        }
+        .stage-face {
+            position: absolute; width: 300px; height: 300px; left: 50%; top: 50%;
+            margin-left: -150px; margin-top: -150px; background: rgba(255, 215, 0, 0.1);
+            border: 2px solid var(--gold); backdrop-filter: blur(10px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-size: 3rem;
+        }
+        .stage-face:nth-child(1) { transform: rotateY(0deg) translateZ(200px); }
+        .stage-face:nth-child(2) { transform: rotateY(90deg) translateZ(200px); }
+        .stage-face:nth-child(3) { transform: rotateY(180deg) translateZ(200px); }
+        .stage-face:nth-child(4) { transform: rotateY(270deg) translateZ(200px); }
+        
+        /* [NETWORK] Living Constellation */
+        .network-container { position: relative; width: 100%; max-width: 1200px; height: 600px; }
+        #network-canvas { /* NEW */
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        .network-node {
+            position: absolute; padding: 0.8rem 1.5rem; background: rgba(255, 215, 0, 0.1);
+            border: 1px solid var(--gold); border-radius: 100px; font-size: 0.9rem;
+            white-space: nowrap; transition: all 0.3s; backdrop-filter: blur(10px);
+            opacity: 0; /* NEW */
+        }
+        .network-node.is-visible { /* NEW */
+            animation: power-on 0.8s forwards;
+            animation-delay: calc(var(--i, 0) * 0.1s);
+        }
+        .network-node:hover {
+            background: var(--gold); color: var(--void); transform: scale(1.2) translateZ(50px);
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.8); z-index: 100;
+        }
+        
+        /* [CTA] The Finale */
+        .cta-finale { text-align: center; max-width: 600px; margin: 0 auto; }
+        .cta-button {
+            display: inline-block; padding: 1.5rem 3rem; background: linear-gradient(135deg, var(--gold), var(--cyber-gold));
+            color: var(--void); text-decoration: none; font-family: 'Orbitron', monospace;
+            font-size: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+            border-radius: 100px; position: relative; overflow: hidden; transition: all 0.3s;
+            margin-top: 2rem; border: none;
+        }
+        .cta-button::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        .cta-button:hover::before { left: 100%; }
+        .cta-button:hover { transform: scale(1.05); box-shadow: 0 0 50px rgba(255, 215, 0, 0.8); }
+        
+        /* [UI] Navigation Dock & Modal */
+        .nav-dock {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(20px);
+            border: 1px solid var(--gold); border-radius: 100px; padding: 0.8rem 1.5rem;
+            display: flex; gap: 1.5rem; z-index: 1000;
+            box-shadow: 0 10px 40px rgba(255, 215, 0, 0.3);
+        }
+        .nav-item {
+            color: var(--gold); text-decoration: none; font-family: 'Orbitron', monospace;
+            font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em;
+            transition: all 0.3s; position: relative; padding: 0.5rem 1rem;
+            background: none; border: none;
+        }
+        .nav-item::after {
+            content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 2px; background: var(--gold); transition: width 0.3s;
+        }
+        .nav-item:hover::after, .nav-item.active::after { width: 100%; }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+            z-index: 10001; display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-content {
+            background: var(--void); border: 1px solid var(--gold); border-radius: 20px;
+            padding: 3rem; max-width: 500px; width: 90%; text-align: center;
+            transform: scale(0.9); transition: transform 0.4s ease;
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .modal-title { font-family: 'Orbitron', monospace; font-size: 2rem; color: var(--gold); margin-bottom: 1rem; }
+        .modal-text { opacity: 0.8; margin-bottom: 2rem; }
+        .modal-actions { display: flex; gap: 1rem; justify-content: center; }
+        .modal-button { padding: 0.8rem 1.5rem; font-family: 'Orbitron', monospace; text-transform: uppercase; border-radius: 100px; transition: all 0.3s; border: none; }
+        .modal-button.confirm { background: var(--gold); color: var(--void); }
+        .modal-button.confirm:hover { box-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+        .modal-button.cancel { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+        .modal-button.cancel:hover { background: var(--gold); color: var(--void); }
+        
+        /* [SYSTEM] Loading & Responsive */
+        .loading-screen { position: fixed; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; z-index: 100000; transition: opacity 1s; }
+        .loading-screen.hidden { opacity: 0; pointer-events: none; }
+        .loading-text { font-family: 'Orbitron', monospace; font-size: 2rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.2em; animation: pulse 1.5s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+        @media (max-width: 768px) {
+            .cursor-outer, .cursor-inner, #particle-canvas, #network-canvas { display: none; }
+            * { cursor: auto; }
+            .stage-face { width: 200px; height: 200px; margin-left: -100px; margin-top: -100px; }
+            .stage-face:nth-child(1) { transform: rotateY(0deg) translateZ(120px); }
+            .stage-face:nth-child(2) { transform: rotateY(90deg) translateZ(120px); }
+            .stage-face:nth-child(3) { transform: rotateY(180deg) translateZ(120px); }
+            .stage-face:nth-child(4) { transform: rotateY(270deg) translateZ(120px); }
+            .network-container { height: 400px; }
+            .nav-dock { bottom: 20px; padding: 0.6rem 1rem; gap: 1rem; }
+            .nav-item { font-size: 0.8rem; padding: 0.4rem 0.8rem; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loader"><div class="loading-text">Initializing...</div></div>
+    <div class="cinematic-bars"></div>
+    
+    <div class="background-layers">
+        <canvas id="matrix-canvas"></canvas>
+        <canvas id="particle-canvas"></canvas>
+    </div>
+    
+    <div class="cursor-outer" id="cursorOuter"></div>
+    <div class="cursor-inner" id="cursorInner"></div>
+    
+    <main>
+        <section class="hero" id="hero">
+            <div class="hero-hologram">
+                <h1 class="glitch-title" data-text="AI LOUNGE">AI LOUNGE</h1>
+                <h2 class="glitch-title" data-text="CHEONGDAM" style="font-size: clamp(2rem, 8vw, 4rem);">CHEONGDAM</h2>
+                <p style="font-family: 'Orbitron', monospace; margin-top: 2rem; font-size: 1.2rem; letter-spacing: 0.2em; opacity: 0.8;">11.22 SAT | 18:00-21:00 | CLUBD</p>
+                <p style="margin-top: 1rem; font-size: 1rem; opacity: 0.6;">BETWEEN MACHINE AND MARTINI</p>
+            </div>
+            <p style="position: absolute; bottom: 15%; font-family: 'Orbitron', monospace; font-size: 0.8rem; color: var(--gold); opacity: 0.4; letter-spacing: 0.1em; text-align: center; padding: 0 1rem;">당신의 움직임이 이 공간의 디지털 영혼이 됩니다.</p>
+        </section>
+        
+        <section class="section" id="speakers">
+            <div style="width: 100%; max-width: 1200px;">
+                <h2 class="section-title">THE SPEAKERS</h2>
+                <div class="speakers-container">
+                    <div class="speaker-hologram" style="--i:1;">
+                        <div class="speaker-avatar">이채린</div>
+                        <h3 class="speaker-name">이채린</h3>
+                        <p class="speaker-role">CLASSUM CEO</p>
+                        <p class="speaker-topic">"AI는 어떻게 HR의<br>정성적 판단을 정량화 했는가"</p>
+                    </div>
+                    <div class="speaker-hologram" style="--i:2;">
+                        <div class="speaker-avatar">이도엽</div>
+                        <h3 class="speaker-name">이도엽</h3>
+                        <p class="speaker-role">DirectorLabs CEO</p>
+                        <p class="speaker-topic">"Gen AI가 바꾸는<br>Creativity의 미래"</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="section" id="venue">
+            <div class="venue-container">
+                <h2 class="section-title">THE VENUE</h2>
+                <div class="venue-3d-stage">
+                    <div class="stage-platform">
+                        <div class="stage-face">🍷<br><span style="font-size: 1rem;">미슐랭 셰프</span></div>
+                        <div class="stage-face">✨<br><span style="font-size: 1rem;">CLUBD 청담</span></div>
+                        <div class="stage-face">🥂<br><span style="font-size: 1rem;">프리미엄 와인</span></div>
+                        <div class="stage-face">🎭<br><span style="font-size: 1rem;">네트워킹</span></div>
+                    </div>
+                </div>
+                <p style="opacity: 0.8; line-height: 1.8;">클럽디청담 & 클럽디카브<br>BMW, 람보르기니, 타이틀리스트가 선택한<br>프리미엄 라이프스타일 공간</p>
+            </div>
+        </section>
+        
+        <section class="section" id="network">
+            <div style="width: 100%; max-width: 1200px;">
+                <h2 class="section-title">THE NETWORK</h2>
+                <p style="text-align: center; margin-bottom: 3rem; opacity: 0.8;">능력있고 좋은 사람들을 한 자리에 모셨습니다</p>
+                <div class="network-container" id="networkContainer">
+                    <canvas id="network-canvas"></canvas> <!-- NEW -->
+                </div>
+            </div>
+        </section>
+        
+        <section class="section" id="cta">
+            <div class="cta-finale">
+                <h2 class="section-title">JOIN US</h2>
+                <p style="font-size: 1.2rem; margin-bottom: 1rem; opacity: 0.9;">60명 내외 선정제로 운영됩니다</p>
+                <p style="opacity: 0.7;">10.29 마감 | 11.1 개별 안내</p>
+                <button id="apply-button" class="cta-button">참가 신청하기</button>
+            </div>
+        </section>
+    </main>
+
+    <nav class="nav-dock">
+        <button data-target="#hero" class="nav-item active">HOME</button>
+        <button data-target="#speakers" class="nav-item">SPEAKERS</button>
+        <button data-target="#venue" class="nav-item">VENUE</button>
+        <button data-target="#network" class="nav-item">NETWORK</button>
+        <button data-target="#cta" class="nav-item">APPLY</button>
+    </nav>
+
+    <div class="modal-overlay" id="apply-modal">
+        <div class="modal-content">
+            <h3 class="modal-title">참가 신청</h3>
+            <p class="modal-text">참가 신청 페이지로 이동하시겠습니까? 선정제로 운영되므로 신중하게 작성해 주세요.</p>
+            <div class="modal-actions">
+                <button class="modal-button cancel" id="modal-cancel">취소</button>
+                <button class="modal-button confirm" id="modal-confirm">이동하기</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const isMobile = window.matchMedia("(max-width: 768px)").matches;
+
+        // --- [SYSTEM] Core Initializations ---
+        const loader = document.getElementById('loader');
+        setTimeout(() => loader.classList.add('hidden'), 1500);
+
+        // --- [VISUAL] Background Canvases ---
+        const matrixCanvas = document.getElementById('matrix-canvas');
+        const matrixCtx = matrixCanvas.getContext('2d');
+        const particleCanvas = document.getElementById('particle-canvas');
+        const particleCtx = particleCanvas.getContext('2d');
+        
+        let canvases = [matrixCanvas, particleCanvas];
+        
+        function setupCanvases() {
+            canvases.forEach(canvas => {
+                if(canvas) {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                }
+            });
+        }
+        setupCanvases();
+        
+        // Matrix Rain Effect
+        const chars = 'AILoungeCheongdam01';
+        const fontSize = 14;
+        const columns = Math.ceil(window.innerWidth / fontSize);
+        let drops = Array.from({ length: columns }).map(() => 1);
+
+        function drawMatrix() {
+            matrixCtx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            matrixCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+            matrixCtx.fillStyle = 'var(--gold)';
+            matrixCtx.font = fontSize + 'px monospace';
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                matrixCtx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 40);
+
+        // Digital Soul Particle System
+        let particlesArray = [];
+        const mouse = { x: undefined, y: undefined };
+        if (!isMobile) {
+            window.addEventListener('mousemove', e => {
+                mouse.x = e.x;
+                mouse.y = e.y;
+                for (let i = 0; i < 2; i++) particlesArray.push(new Particle());
+            });
+
+            class Particle {
+                constructor() {
+                    this.x = mouse.x;
+                    this.y = mouse.y;
+                    this.size = Math.random() * 2.5 + 1;
+                    this.speedX = Math.random() * 3 - 1.5;
+                    this.speedY = Math.random() * 3 - 1.5;
+                    this.color = `hsl(${Math.random() * 20 + 40}, 100%, 70%)`;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    if (this.size > 0.2) this.size -= 0.04;
+                }
+                draw() {
+                    particleCtx.fillStyle = this.color;
+                    particleCtx.beginPath();
+                    particleCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    particleCtx.fill();
+                }
+            }
+
+            function animateParticles() {
+                particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+                for (let i = 0; i < particlesArray.length; i++) {
+                    particlesArray[i].update();
+                    particlesArray[i].draw();
+                    if (particlesArray[i].size <= 0.2) {
+                        particlesArray.splice(i, 1);
+                        i--;
+                    }
+                }
+                requestAnimationFrame(animateParticles);
+            }
+            animateParticles();
+        }
+        
+        // --- [INTERACTION] Custom Cursor ---
+        if (!isMobile) {
+            const cursorOuter = document.getElementById('cursorOuter');
+            const cursorInner = document.getElementById('cursorInner');
+            document.addEventListener('mousemove', e => {
+                cursorOuter.style.transform = `translate(${e.clientX - 20}px, ${e.clientY - 20}px)`;
+                cursorInner.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+            });
+            document.querySelectorAll('button, .speaker-hologram, .network-node, .venue-3d-stage').forEach(el => {
+                el.addEventListener('mouseenter', () => cursorOuter.style.borderWidth = '4px');
+                el.addEventListener('mouseleave', () => cursorOuter.style.borderWidth = '2px');
+            });
+        }
+        
+        // --- [NEW FEATURE] Cinematic Scrolling & Entrance Animations ---
+        const animatedElements = document.querySelectorAll('.section-title, .speaker-hologram, .network-node');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        animatedElements.forEach(el => observer.observe(el));
+
+        window.addEventListener('scroll', () => {
+            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = Math.min(window.scrollY / 100, 1);
+            document.documentElement.style.setProperty('--scroll-progress', progress);
+        });
+
+        // --- [NEW FEATURE] Interactive 3D Stage ---
+        const stage = document.querySelector('.venue-3d-stage');
+        const platform = document.querySelector('.stage-platform');
+        let currentYRotate = 0;
+        if (stage && platform && !isMobile) {
+            stage.addEventListener('mousemove', e => {
+                const rect = stage.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const influence = ((x / rect.width) - 0.5) * 30; // -15 to 15 degrees
+                platform.style.setProperty('animation-play-state', 'paused');
+                platform.style.transform = `rotateY(${currentYRotate + influence}deg)`;
+            });
+            stage.addEventListener('mouseleave', () => {
+                const computedStyle = window.getComputedStyle(platform);
+                const matrix = new DOMMatrix(computedStyle.transform);
+                currentYRotate = Math.round(Math.atan2(matrix.m13, matrix.m11) * (180/Math.PI));
+                platform.style.setProperty('animation-play-state', 'running');
+            });
+        }
+        
+        // --- [NEW FEATURE] Living Network Constellation ---
+        const networkContainer = document.getElementById('networkContainer');
+        const networkCanvas = document.getElementById('network-canvas');
+        let nodeElements = [];
+        if (networkContainer && networkCanvas && !isMobile) {
+            const networkCtx = networkCanvas.getContext('2d');
+            networkCanvas.width = networkContainer.clientWidth;
+            networkCanvas.height = networkContainer.clientHeight;
+            
+            const attendees = [
+                { text: 'Series-B AI 대표', x: 20, y: 20 }, { text: '글로벌 엑셀러레이터', x: 70, y: 30 },
+                { text: '빅테크 AI 개발자', x: 40, y: 50 }, { text: '실리콘밸리 연구원', x: 80, y: 60 },
+                { text: 'KAIST AI 박사', x: 30, y: 70 }, { text: 'MBB 컨설턴트', x: 60, y: 40 },
+                { text: '퀀트 트레이더', x: 15, y: 45 }, { text: 'AI 크리에이터', x: 85, y: 35 },
+                { text: 'VC 심사역', x: 50, y: 25 }, { text: '네카라쿠배 리더', x: 25, y: 85 }
+            ];
+
+            attendees.forEach((att, i) => {
+                const node = document.createElement('div');
+                node.className = 'network-node';
+                node.textContent = att.text;
+                node.style.left = `${att.x}%`;
+                node.style.top = `${att.y}%`;
+                node.style.setProperty('--i', i + 1);
+                networkContainer.appendChild(node);
+                observer.observe(node);
+            });
+            nodeElements = Array.from(document.querySelectorAll('.network-node'));
+
+            function drawNetworkLines() {
+                networkCtx.clearRect(0, 0, networkCanvas.width, networkCanvas.height);
+                const positions = nodeElements.map(node => ({
+                    x: node.offsetLeft + node.offsetWidth / 2,
+                    y: node.offsetTop + node.offsetHeight / 2,
+                }));
+
+                networkCtx.strokeStyle = 'rgba(255, 215, 0, 0.2)';
+                networkCtx.lineWidth = 1;
+
+                for(let i=0; i<positions.length; i++) {
+                    for(let j=i+1; j<positions.length; j++) {
+                        const dist = Math.hypot(positions[i].x - positions[j].x, positions[i].y - positions[j].y);
+                        if(dist < 350) {
+                            networkCtx.beginPath();
+                            networkCtx.moveTo(positions[i].x, positions[i].y);
+                            networkCtx.lineTo(positions[j].x, positions[j].y);
+                            networkCtx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(drawNetworkLines);
+            }
+            drawNetworkLines();
+        }
+
+        // --- [UI] Navigation & Modal ---
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.section, .hero');
+        navItems.forEach(item => {
+            item.addEventListener('click', e => {
+                const target = document.querySelector(item.dataset.target);
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+        window.addEventListener('scroll', () => {
+            const scrollPos = window.scrollY + window.innerHeight / 2;
+            sections.forEach(section => {
+                if (scrollPos >= section.offsetTop && scrollPos < section.offsetTop + section.offsetHeight) {
+                    navItems.forEach(item => {
+                        item.classList.toggle('active', item.dataset.target === `#${section.id}`);
+                    });
+                }
+            });
+        });
+
+        const applyButton = document.getElementById('apply-button');
+        const applyModal = document.getElementById('apply-modal');
+        const modalConfirm = document.getElementById('modal-confirm');
+        const modalCancel = document.getElementById('modal-cancel');
+        const showModal = () => applyModal.classList.add('active');
+        const hideModal = () => applyModal.classList.remove('active');
+        applyButton.addEventListener('click', showModal);
+        modalCancel.addEventListener('click', hideModal);
+        applyModal.addEventListener('click', e => { if (e.target === applyModal) hideModal(); });
+        modalConfirm.addEventListener('click', () => {
+            window.open('about:blank', '_blank'); // Replace 'about:blank' with your actual form URL
+            hideModal();
+        });
+
+        // --- [SYSTEM] Resize Handler ---
+        window.addEventListener('resize', () => {
+            setupCanvases();
+            if(!isMobile) {
+                networkCanvas.width = networkContainer.clientWidth;
+                networkCanvas.height = networkContainer.clientHeight;
+            }
+        });
+    });
+    </script>
+</body>
+</html>
